@@ -1,0 +1,61 @@
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+
+  <TreeNodesModel>
+    <Condition ID="ParkingSlotDetected"/>
+    <Condition ID="ParkingSlotValid"/>
+    <Condition ID="ExplorationTimeoutReached"/>
+
+    <Action ID="InitializeSLAM"/>
+    <Action ID="ExploreSafely"/>
+    <Action ID="CancelExploration"/>
+    <Action ID="PlanPathToParkingSlot"/>
+    <Action ID="DriveToParkingSlot"/>
+    <Action ID="StopVehicle"/>
+    <Action ID="SaveMap"/>
+  </TreeNodesModel>
+
+  <BehaviorTree ID="MainTree">
+
+    <!-- REACTIVE priority selector -->
+    <ReactiveFallback name="RootSelector">
+
+      <!-- HIGH PRIORITY: PARKING IF SLOT VALID -->
+      <Sequence name="ParkingSequence">
+        <ParkingSlotDetected/>
+        
+        <!-- Check if the detected slot is valid -->
+        <ReactiveFallback name="ParkingValidityCheck">
+          <!-- If valid, park -->
+          <Sequence name="ValidParkingSequence">
+            <ParkingSlotValid/>
+            <CancelExploration/>
+            <PlanPathToParkingSlot/>
+            <DriveToParkingSlot/>
+            <StopVehicle/>
+            <SaveMap/>
+          </Sequence>
+          
+          <!-- If not valid, fail this branch so fallback goes to exploration -->
+          <FailOn purpose="true"/>
+        </ReactiveFallback>
+      </Sequence>
+
+      <!-- LOWER PRIORITY: EXPLORATION -->
+      <Sequence name="ExplorationSequence">
+
+        <InitializeSLAM/>
+
+        <ReactiveSequence name="ExplorationLoop">
+          <ExplorationTimeoutReached/>
+          <ExploreSafely/>
+        </ReactiveSequence>
+
+        <StopVehicle/>
+        <SaveMap/>
+      </Sequence>
+
+    </ReactiveFallback>
+
+  </BehaviorTree>
+</root>
+

@@ -1,0 +1,5 @@
+build:
+  build-base: ../../build/src/ros2_apps/
+  install-base: ../../install/ros2_apps/navigation_apps/ 
+  parallel-workers: 4
+
